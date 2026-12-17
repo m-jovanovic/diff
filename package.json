@@ -1,0 +1,36 @@
+{
+  "name": "diff",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Compare two texts and see every change. Runs entirely in your browser.",
+  "author": "Milan Jovanović (https://milanjovanovic.tech)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "astro": "^7.5.2",
+    "diff": "^9.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.175.0"
+  }
+}

@@ -316,6 +316,11 @@ function applyOptions(options: Partial<DiffOptions> | undefined): void {
   optionInputs.ignoreCase.checked = state.options.ignoreCase;
 }
 
+/** Phone-sized screens, where split columns get too narrow to read. */
+function isNarrow(): boolean {
+  return window.matchMedia('(max-width: 767px)').matches;
+}
+
 function setView(view: View): void {
   state.view = view;
   for (const [name, button] of Object.entries(viewButtons)) {
@@ -475,7 +480,10 @@ async function loadShared(shared: SharedState): Promise<void> {
   setSide('left', shared.left);
   setSide('right', shared.right);
   applyOptions(shared.options);
-  if (shared.view === 'split' || shared.view === 'unified') {
+  // The layout is the reader's choice: phones always open in unified view.
+  if (isNarrow()) {
+    setView('unified');
+  } else if (shared.view === 'split' || shared.view === 'unified') {
     setView(shared.view);
   }
   await compare({ scroll: true });
@@ -586,9 +594,7 @@ async function init(): Promise<void> {
   wireEvents();
   updateMeta('left');
   updateMeta('right');
-  setView(
-    window.matchMedia('(max-width: 767px)').matches ? 'unified' : 'split'
-  );
+  setView(isNarrow() ? 'unified' : 'split');
 
   const hasHash = window.location.hash.length > 1;
   const shared = hasHash ? await readSharedState() : null;

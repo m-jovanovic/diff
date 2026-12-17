@@ -15,7 +15,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4f46e5" alt="MIT license" /></a>
 </p>
 
-<!-- screenshot -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshot-dark.png">
+  <img alt="Diff comparing two versions of an ASP.NET Core Program file, with removed lines in red, added lines in green, and changed words highlighted" src=".github/assets/screenshot-light.png">
+</picture>
 
 Paste the original text on the left, the changed text on the right, and Diff shows you exactly what changed.
 Everything runs locally in your browser. Your text is never uploaded anywhere.

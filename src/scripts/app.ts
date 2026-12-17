@@ -1,4 +1,4 @@
-import { computeDiff, defaultOptions } from '../lib/diff';
+import { computeDiff, defaultOptions, normalizeNewlines } from '../lib/diff';
 import type { DiffOptions, DiffResult } from '../lib/diff/types';
 import { createUnifiedPatch } from '../lib/patch';
 import type { SharedState } from '../lib/share';
@@ -147,9 +147,31 @@ function scheduleSave(): void {
 
 /* Results */
 
+/** Drop one final line break of any style. */
+const dropFinalBreak = (value: string) => value.replace(/(?:\r\n|\r|\n)$/, '');
+
+/**
+ * Name what sets two texts apart when the diff ignores it on purpose: line
+ * endings and a final newline. Returns null when the content itself differs.
+ */
+function layoutOnlyDifference(left: string, right: string): string | null {
+  const a = normalizeNewlines(left);
+  const b = normalizeNewlines(right);
+  if (a === b) return 'line endings';
+  if (dropFinalBreak(a) !== dropFinalBreak(b)) return null;
+  return dropFinalBreak(left) === dropFinalBreak(right)
+    ? 'a trailing newline'
+    : 'line endings and a trailing newline';
+}
+
 function identicalDetail(): string {
-  if (state.compared.left === state.compared.right) {
+  const { left, right } = state.compared;
+  if (left === right) {
     return 'Both sides contain exactly the same text.';
+  }
+  const layout = layoutOnlyDifference(left, right);
+  if (layout) {
+    return `No differences in content. The texts differ only in ${layout}.`;
   }
   const ignored = [
     state.options.ignoreWhitespace ? 'whitespace' : '',

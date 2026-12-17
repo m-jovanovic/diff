@@ -56,6 +56,12 @@ export interface DiffResult {
   stats: DiffStats;
   /** True when the two inputs are equal under the given options. */
   identical: boolean;
+  /**
+   * True when the inputs were too different for an exact diff in reasonable
+   * time and some regions were matched approximately (still a valid diff,
+   * just not always the smallest one).
+   */
+  approximate?: boolean;
 }
 
 export const defaultOptions: DiffOptions = {

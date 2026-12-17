@@ -7,7 +7,13 @@
 // Set CHROME_PATH if Chrome is not in the default location for your OS.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -28,7 +34,9 @@ function findChrome() {
   ];
   const found = candidates.find((path) => path && existsSync(path));
   if (!found) {
-    throw new Error('Chrome not found. Set CHROME_PATH to a Chrome or Chromium binary.');
+    throw new Error(
+      'Chrome not found. Set CHROME_PATH to a Chrome or Chromium binary.'
+    );
   }
   return found;
 }
@@ -68,7 +76,10 @@ const markGradient = 'linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%)';
 // width marks the changed word that gets the stronger highlight.
 function row(n, kind, words) {
   const bars = words
-    .map((w) => `<span class="w${w < 0 ? ' hot' : ''}" style="width:${Math.abs(w)}px"></span>`)
+    .map(
+      (w) =>
+        `<span class="w${w < 0 ? ' hot' : ''}" style="width:${Math.abs(w)}px"></span>`
+    )
     .join('');
   return `<div class="row ${kind}"><span class="ln">${n}</span><span class="sign">${
     kind === 'del' ? '-' : kind === 'add' ? '+' : ''
@@ -234,7 +245,9 @@ function render(chrome, html, width, height, outFile) {
   if (w !== width || h !== height) {
     throw new Error(`${outFile} is ${w}x${h}, expected ${width}x${height}`);
   }
-  console.log(`wrote ${outFile} (${w}x${h}, ${(png.length / 1024).toFixed(1)} KiB)`);
+  console.log(
+    `wrote ${outFile} (${w}x${h}, ${(png.length / 1024).toFixed(1)} KiB)`
+  );
 }
 
 const chrome = findChrome();

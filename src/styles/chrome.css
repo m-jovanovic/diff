@@ -47,6 +47,13 @@
   letter-spacing: -0.005em;
 }
 
+.header-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .privacy-note {
   display: inline-flex;
   align-items: center;
@@ -66,7 +73,59 @@
   color: var(--add-sign);
 }
 
+/* Theme switch. The selected option is drawn from data-theme on the root,
+   which public/theme.js sets before first paint, so it never flickers. */
+
+.theme-switch {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.theme-option {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.theme-option .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.theme-option:hover {
+  color: var(--text);
+}
+
+:root:not([data-theme]) .theme-option[data-theme-option='system'],
+:root[data-theme='light'] .theme-option[data-theme-option='light'],
+:root[data-theme='dark'] .theme-option[data-theme-option='dark'] {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow:
+    var(--shadow-sm),
+    0 0 0 1px var(--border);
+}
+
 @media (max-width: 640px) {
+  .header-end {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .site-header {
     padding-block: 18px 16px;
   }

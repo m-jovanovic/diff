@@ -10,8 +10,47 @@ import LogoMark from './LogoMark.astro';
     <span class="brand-divider" aria-hidden="true"></span>
     <p class="brand-tagline">Compare two texts and see every change.</p>
   </div>
-  <p class="privacy-note">
-    <Icon name="lock" />
-    <span>Runs entirely in your browser. Your text is never uploaded.</span>
-  </p>
+  <div class="header-end">
+    <p class="privacy-note">
+      <Icon name="lock" />
+      <span>Runs entirely in your browser. Your text is never uploaded.</span>
+    </p>
+    <div class="theme-switch" role="group" aria-label="Color theme">
+      <button
+        type="button"
+        class="theme-option"
+        data-theme-option="light"
+        title="Light"
+        aria-label="Light theme"
+        aria-pressed="false"
+      >
+        <Icon name="sun" />
+      </button>
+      <button
+        type="button"
+        class="theme-option"
+        data-theme-option="system"
+        title="System"
+        aria-label="Match system theme"
+        aria-pressed="true"
+      >
+        <Icon name="monitor" />
+      </button>
+      <button
+        type="button"
+        class="theme-option"
+        data-theme-option="dark"
+        title="Dark"
+        aria-label="Dark theme"
+        aria-pressed="false"
+      >
+        <Icon name="moon" />
+      </button>
+    </div>
+  </div>
 </header>
+
+<script>
+  import { setupThemeSwitch } from '../scripts/theme';
+  setupThemeSwitch();
+</script>

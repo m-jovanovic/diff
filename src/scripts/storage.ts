@@ -37,11 +37,19 @@ export function loadState(): Partial<SavedState> | null {
   }
 }
 
-/** Save work. Quota errors and disabled storage are ignored. */
+/**
+ * Save work. When the draft does not fit, drop the older saved one, so a
+ * refresh never brings back stale text in its place. Never throws.
+ */
 export function saveState(state: SavedState): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
     // Storage is full or blocked. Losing a draft beats breaking the page.
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      // Storage is blocked entirely, so there is nothing stale to remove.
+    }
   }
 }

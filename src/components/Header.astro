@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import LogoMark from './LogoMark.astro';
+---
+
+<header class="site-header">
+  <div class="brand">
+    <LogoMark size={30} />
+    <h1 class="brand-name">Diff</h1>
+    <span class="brand-divider" aria-hidden="true"></span>
+    <p class="brand-tagline">Compare two texts and see every change.</p>
+  </div>
+  <p class="privacy-note">
+    <Icon name="lock" />
+    <span>Runs entirely in your browser. Your text is never uploaded.</span>
+  </p>
+</header>

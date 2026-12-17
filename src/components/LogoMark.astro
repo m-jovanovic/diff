@@ -1,0 +1,42 @@
+---
+interface Props {
+  size?: number;
+}
+
+const { size = 28 } = Astro.props;
+---
+
+<svg
+  class="logo-mark"
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id="logo-gradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"></stop>
+      <stop offset="1" stop-color="#6d28d9"></stop>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#logo-gradient)"></rect>
+  <rect
+    x="15.25"
+    y="6"
+    width="1.5"
+    height="20"
+    rx="0.75"
+    fill="#fff"
+    fill-opacity="0.35"></rect>
+  <rect x="6" y="8" width="7" height="3.5" rx="1.75" fill="#fff" fill-opacity="0.9"
+  ></rect>
+  <rect x="6" y="14.25" width="7" height="3.5" rx="1.75" fill="#fb7185"></rect>
+  <rect x="6" y="20.5" width="5" height="3.5" rx="1.75" fill="#fff" fill-opacity="0.9"
+  ></rect>
+  <rect x="19" y="8" width="7" height="3.5" rx="1.75" fill="#fff" fill-opacity="0.9"
+  ></rect>
+  <rect x="19" y="14.25" width="7" height="3.5" rx="1.75" fill="#4ade80"></rect>
+  <rect x="19" y="20.5" width="5" height="3.5" rx="1.75" fill="#fff" fill-opacity="0.9"
+  ></rect>
+</svg>

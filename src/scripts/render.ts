@@ -215,10 +215,7 @@ export function renderIdentical(target: HTMLElement, detail: string): void {
 
 function chip(className: string, visible: string, spoken: string): HTMLElement {
   const node = el('span', `chip ${className}`);
-  node.append(
-    el('span', '', visible),
-    el('span', 'sr-only', ` ${spoken}`)
-  );
+  node.append(el('span', '', visible), el('span', 'sr-only', ` ${spoken}`));
   return node;
 }
 
@@ -246,7 +243,8 @@ export function renderStats(target: HTMLElement, stats: DiffStats): void {
   const addCells = changed === 0 ? 0 : Math.round((5 * added) / changed);
   const delCells = changed === 0 ? 0 : 5 - addCells;
   for (let i = 0; i < 5; i++) {
-    const state = i < addCells ? ' is-add' : i < addCells + delCells ? ' is-del' : '';
+    const state =
+      i < addCells ? ' is-add' : i < addCells + delCells ? ' is-del' : '';
     ratio.append(el('span', `ratio-cell${state}`));
   }
   fragment.append(ratio);

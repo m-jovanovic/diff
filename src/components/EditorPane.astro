@@ -18,7 +18,9 @@ const inputId = `${side}-input`;
       {label}
     </label>
     <span class="pane-file" id={`${side}-file-name`} hidden></span>
-    <span class="pane-meta" id={`${side}-meta`} aria-live="off">Empty</span>
+    <span class="pane-meta" id={`${side}-meta`} aria-live="off">
+      Empty
+    </span>
     <button
       type="button"
       class="btn btn-ghost btn-icon"
@@ -45,7 +47,8 @@ const inputId = `${side}-input`;
     autocapitalize="off"
     autocorrect="off"
     data-gramm="false"
-    data-enable-grammarly="false"></textarea>
+    data-enable-grammarly="false"
+  ></textarea>
   <div class="pane-drop" aria-hidden="true">
     <Icon name="upload" />
     <span>Drop a text file to load it</span>

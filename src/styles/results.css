@@ -11,7 +11,11 @@
   border: 0;
   border-radius: 4px;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent-text) 35%, transparent);
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--accent-text) 35%,
+    transparent
+  );
   text-underline-offset: 3px;
 }
 

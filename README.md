@@ -25,6 +25,9 @@ Everything runs locally in your browser. Your text is never uploaded anywhere.
 - **Side-by-side and unified views.** Read changes in two columns or as a single patch-style list.
 - **Inline word highlights.** Changed lines also mark the exact words that differ.
 - **Ignore whitespace and case.** Hide noise like re-indentation or capitalization changes.
+- **Live updates.** After the first comparison, the diff follows your edits as you type. Very large texts wait for **Compare** instead.
+- **Change navigation.** Step through changes with the arrow buttons or press `J` and `K` (`Alt+Down` and `Alt+Up` also work). A counter shows where you are, like "2 of 7".
+- **Copy as patch.** Copy the result as a standard unified diff, or download it as `changes.diff`. The ignore options apply to the patch too.
 - **Shareable links.** The text is encoded into the URL fragment (the part after `#`), which browsers never send to a server.
 - **Keyboard shortcut.** Press `Ctrl+Enter` (or `Cmd+Enter` on macOS) to compare.
 - **Local persistence.** Your last comparison is saved in your browser and restored on the next visit.

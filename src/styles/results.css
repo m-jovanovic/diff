@@ -449,6 +449,13 @@
   -webkit-user-select: none;
 }
 
+/* Selection stays within the side the reader pressed in (see copy-select.ts). */
+.diff-split.select-left .d-row > :nth-child(n + 4),
+.diff-split.select-right .d-row > :nth-child(-n + 3) {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .d-code {
   min-width: 0;
   padding: 0 16px 0 2px;

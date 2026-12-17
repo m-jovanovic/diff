@@ -2,6 +2,7 @@ import { computeDiff, defaultOptions, normalizeNewlines } from '../lib/diff';
 import type { DiffOptions, DiffResult } from '../lib/diff/types';
 import { createUnifiedPatch } from '../lib/patch';
 import { ShareTooLargeError, type SharedState } from '../lib/share';
+import { setupDiffSelection } from './copy-select';
 import { byId, formatCount, plural, prefersReducedMotion } from './dom';
 import { exampleLeft, exampleName, exampleRight } from './example';
 import { preventStrayDrops, setupFileLoading, type Side } from './files';
@@ -602,6 +603,8 @@ function wireEvents(): void {
       }
     });
   }
+
+  setupDiffSelection(output);
 
   byId('prev-change').addEventListener('click', () => changeNav.step(-1));
   byId('next-change').addEventListener('click', () => changeNav.step(1));

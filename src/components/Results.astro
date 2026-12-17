@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="placeholder" id="results-placeholder">
+  <div class="placeholder-art" aria-hidden="true">
+    <span class="ph-line ph-del"></span>
+    <span class="ph-line ph-add"></span>
+    <span class="ph-line"></span>
+  </div>
+  <p>
+    Paste text on both sides and press <strong>Compare</strong>, or
+    <button type="button" class="link-btn" id="placeholder-example-btn"
+      >try an example</button
+    >.
+  </p>
+</div>
+
+<section
+  class="results"
+  id="results"
+  aria-labelledby="results-title"
+  tabindex="-1"
+  hidden
+>
+  <div class="results-head">
+    <div class="results-summary">
+      <h2 class="results-title" id="results-title">Changes</h2>
+      <div class="results-stats" id="results-stats"></div>
+    </div>
+    <div class="results-actions">
+      <div class="segmented" role="group" aria-label="Diff layout">
+        <button
+          type="button"
+          class="segmented-btn"
+          id="view-split"
+          aria-pressed="true"
+        >
+          <Icon name="split" />
+          <span>Split</span>
+        </button>
+        <button
+          type="button"
+          class="segmented-btn"
+          id="view-unified"
+          aria-pressed="false"
+        >
+          <Icon name="unified" />
+          <span>Unified</span>
+        </button>
+      </div>
+      <button type="button" class="btn" id="copy-link-btn">
+        <Icon name="link" />
+        <span>Copy link</span>
+      </button>
+    </div>
+  </div>
+  <div class="stale-note" id="stale-note" hidden>
+    <span>The text changed since this comparison.</span>
+    <button type="button" class="link-btn" id="stale-update-btn">
+      <Icon name="refresh" />
+      Compare again
+    </button>
+  </div>
+  <div
+    class="results-body"
+    id="diff-output"
+    tabindex="-1"
+    aria-label="Diff output"
+    role="region"
+  >
+  </div>
+</section>
+
+<p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>

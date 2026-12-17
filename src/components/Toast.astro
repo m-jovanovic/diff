@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="toast-region" role="status" aria-live="polite" aria-atomic="true">
+  <div class="toast" id="toast" data-tone="success" hidden>
+    <Icon name="check" class="toast-icon toast-icon-success" />
+    <Icon name="alert" class="toast-icon toast-icon-warning" />
+    <span class="toast-text" id="toast-text"></span>
+    <button type="button" class="toast-action" id="toast-action" hidden
+    ></button>
+  </div>
+</div>

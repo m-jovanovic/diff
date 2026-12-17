@@ -160,12 +160,19 @@ function maxLineNumber(lines: DiffLine[]): number {
   return max;
 }
 
-/** Render a diff into `target`, replacing what was there. */
+/** The rows of one change block: a run of changed lines with no context between. */
+export type ChangeBlock = HTMLElement[];
+
+/**
+ * Render a diff into `target`, replacing what was there. Returns the change
+ * blocks in order. Changed rows are never collapsed, so every block is in the
+ * DOM as soon as this returns.
+ */
 export function renderDiff(
   target: HTMLElement,
   result: DiffResult,
   view: View
-): void {
+): ChangeBlock[] {
   const root = el('div', `diff diff-${view}`);
   root.style.setProperty(
     '--num-w',
@@ -189,15 +196,26 @@ export function renderDiff(
     build = (i) => splitRow(rows[i]!);
   }
 
+  const changes: ChangeBlock[] = [];
+  const track: RowBuilder = (i) => {
+    const row = build(i);
+    if (!isEqual(i)) {
+      if (i === 0 || isEqual(i - 1)) changes.push([row]);
+      else changes[changes.length - 1]!.push(row);
+    }
+    return row;
+  };
+
   for (const block of planBlocks(count, isEqual)) {
     root.append(
       block.kind === 'show'
-        ? renderRange(block.start, block.end, build)
+        ? renderRange(block.start, block.end, track)
         : expander(block.start, block.end, build)
     );
   }
 
   target.replaceChildren(root);
+  return changes;
 }
 
 /** Friendly empty state for inputs that match. */

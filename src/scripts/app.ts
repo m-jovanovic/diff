@@ -4,6 +4,7 @@ import type { SharedState } from '../lib/share';
 import { byId, formatCount, plural, prefersReducedMotion } from './dom';
 import { exampleLeft, exampleName, exampleRight } from './example';
 import { preventStrayDrops, setupFileLoading, type Side } from './files';
+import { createChangeNav } from './navigate';
 import { renderDiff, renderIdentical, renderStats, type View } from './render';
 import {
   LONG_LINK_CHARS,
@@ -45,6 +46,18 @@ const viewButtons: Record<View, HTMLButtonElement> = {
 };
 const staleNote = byId('stale-note');
 const srStatus = byId('sr-status');
+const changeNav = createChangeNav(
+  {
+    group: byId('change-nav'),
+    prev: byId('prev-change'),
+    next: byId('next-change'),
+    count: byId('change-count'),
+    header: byId('results-head')
+  },
+  (message) => {
+    srStatus.textContent = message;
+  }
+);
 
 /* State */
 
@@ -146,8 +159,9 @@ function renderResult(): void {
   results.classList.toggle('is-identical', result.identical);
   if (result.identical) {
     renderIdentical(output, identicalDetail());
+    changeNav.set([]);
   } else {
-    renderDiff(output, result, state.view);
+    changeNav.set(renderDiff(output, result, state.view));
   }
 }
 
@@ -199,6 +213,7 @@ function resetResults(): void {
   placeholder.hidden = false;
   output.replaceChildren();
   statsTarget.replaceChildren();
+  changeNav.set([]);
 }
 
 let comparing = false;
@@ -418,15 +433,24 @@ function wireEvents(): void {
       setView(view as View);
       scheduleSave();
       if (state.result && !state.result.identical) {
-        renderDiff(output, state.result, state.view);
+        changeNav.set(renderDiff(output, state.result, state.view));
       }
     });
   }
+
+  byId('prev-change').addEventListener('click', () => changeNav.step(-1));
+  byId('next-change').addEventListener('click', () => changeNav.step(1));
 
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
       event.preventDefault();
       void compare({ scroll: true });
+      return;
+    }
+    const direction = changeKeyDirection(event);
+    if (direction && !results.hidden && changeNav.total > 0) {
+      event.preventDefault();
+      changeNav.step(direction);
     }
   });
 
@@ -436,6 +460,27 @@ function wireEvents(): void {
   });
 
   window.addEventListener('pagehide', saveNow);
+}
+
+/** J/K or Alt+Down/Alt+Up move between changes, unless the reader is typing. */
+function changeKeyDirection(event: KeyboardEvent): 1 | -1 | 0 {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey) return 0;
+  const target = event.target as HTMLElement | null;
+  if (
+    target?.closest('textarea, input, select, [contenteditable]') ||
+    target?.isContentEditable
+  ) {
+    return 0;
+  }
+  if (event.altKey) {
+    if (event.key === 'ArrowDown') return 1;
+    if (event.key === 'ArrowUp') return -1;
+    return 0;
+  }
+  const key = event.key.toLowerCase();
+  if (key === 'j') return 1;
+  if (key === 'k') return -1;
+  return 0;
 }
 
 function showPlatformHints(): void {

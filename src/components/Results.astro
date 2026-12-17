@@ -24,7 +24,7 @@ import Icon from './Icon.astro';
   tabindex="-1"
   hidden
 >
-  <div class="results-head">
+  <div class="results-head" id="results-head">
     <div class="results-summary">
       <h2 class="results-title" id="results-title">
         Changes
@@ -32,6 +32,34 @@ import Icon from './Icon.astro';
       <div class="results-stats" id="results-stats"></div>
     </div>
     <div class="results-actions">
+      <div
+        class="change-nav"
+        id="change-nav"
+        role="group"
+        aria-label="Jump between changes"
+      >
+        <button
+          type="button"
+          class="change-nav-btn"
+          id="prev-change"
+          aria-label="Previous change"
+          aria-keyshortcuts="K Alt+ArrowUp"
+          title="Previous change (K)"
+        >
+          <Icon name="chevronUp" />
+        </button>
+        <span class="change-count" id="change-count"></span>
+        <button
+          type="button"
+          class="change-nav-btn"
+          id="next-change"
+          aria-label="Next change"
+          aria-keyshortcuts="J Alt+ArrowDown"
+          title="Next change (J)"
+        >
+          <Icon name="chevronDown" />
+        </button>
+      </div>
       <div class="segmented" role="group" aria-label="Diff layout">
         <button
           type="button"

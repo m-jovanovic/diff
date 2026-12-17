@@ -165,7 +165,7 @@ kbd {
   flex: none;
   width: 30px;
   height: 18px;
-  background: var(--border-strong);
+  background: var(--switch-off);
   border-radius: 999px;
   transition: background-color var(--fast) var(--ease);
 }

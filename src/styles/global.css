@@ -20,7 +20,10 @@
   --text: #0f1422;
   --text-2: #374151;
   --muted: #5f6675;
-  --faint: #8b919c;
+  /* At least 4.5:1 on every surface, for line numbers and counts. */
+  --faint: #676e7c;
+  /* At least 3:1 against the page, for the off state of switches. */
+  --switch-off: #868d99;
 
   --accent: #4f46e5;
   --accent-hover: #4338ca;
@@ -65,7 +68,8 @@
     --text: #e8eaf0;
     --text-2: #cdd1da;
     --muted: #9aa1b0;
-    --faint: #6c7486;
+    --faint: #7c8496;
+    --switch-off: #5a6478;
 
     --accent: #4f46e5;
     --accent-hover: #5b53f0;

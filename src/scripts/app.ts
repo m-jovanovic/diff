@@ -48,6 +48,11 @@ const srStatus = byId('sr-status');
 
 /* State */
 
+/** Above this many characters (both sides together), edits wait for Compare. */
+const LIVE_LIMIT = 200_000;
+/** Pause after the last keystroke before the diff updates. */
+const LIVE_DELAY_MS = 300;
+
 const state = {
   options: { ...defaultOptions } as DiffOptions,
   view: 'split' as View,
@@ -152,12 +157,40 @@ function announce(result: DiffResult): void {
     : `${plural(result.stats.added, 'line', 'lines')} added, ${plural(result.stats.removed, 'line', 'lines')} removed.`;
 }
 
+function isLive(): boolean {
+  return inputs.left.value.length + inputs.right.value.length <= LIVE_LIMIT;
+}
+
+/** Large texts skip live updates, so say when the result is out of date. */
 function updateStale(): void {
-  if (!state.result) return;
   const stale =
-    inputs.left.value !== state.compared.left ||
-    inputs.right.value !== state.compared.right;
+    state.result !== null &&
+    !isLive() &&
+    (inputs.left.value !== state.compared.left ||
+      inputs.right.value !== state.compared.right);
   staleNote.hidden = !stale;
+}
+
+let liveTimer: number | undefined;
+
+/** After the first comparison, keep the result in step with the text. */
+function scheduleLiveCompare(): void {
+  window.clearTimeout(liveTimer);
+  if (!state.result || !isLive()) return;
+  liveTimer = window.setTimeout(runLiveCompare, LIVE_DELAY_MS);
+}
+
+function runLiveCompare(): void {
+  if (!state.result) return;
+  if (comparing) {
+    scheduleLiveCompare();
+    return;
+  }
+  if (!inputs.left.value && !inputs.right.value) {
+    resetResults();
+    return;
+  }
+  void compare({ live: true });
 }
 
 function resetResults(): void {
@@ -175,13 +208,17 @@ interface CompareOptions {
   scroll?: boolean;
   /** Scroll even when the result is already mostly visible. */
   forceScroll?: boolean;
+  /** A quiet update while typing: no spinner, no announcement, no scrolling. */
+  live?: boolean;
 }
 
 async function compare({
   scroll = false,
-  forceScroll = scroll
+  forceScroll = scroll,
+  live = false
 }: CompareOptions = {}): Promise<void> {
   if (comparing) return;
+  window.clearTimeout(liveTimer);
   const left = inputs.left.value;
   const right = inputs.right.value;
   if (!left && !right) {
@@ -191,7 +228,7 @@ async function compare({
   }
 
   comparing = true;
-  const heavy = left.length + right.length > 150_000;
+  const heavy = !live && left.length + right.length > 150_000;
   if (heavy) {
     compareButton.classList.add('is-busy');
     compareButton.setAttribute('aria-busy', 'true');
@@ -199,13 +236,19 @@ async function compare({
   }
 
   try {
+    const scrollY = window.scrollY;
     state.result = computeDiff(left, right, state.options);
     state.compared = { left, right };
     placeholder.hidden = true;
     results.hidden = false;
     staleNote.hidden = true;
     renderResult();
-    announce(state.result);
+    if (live) {
+      // Re-rendering below the editors must not move the page under the caret.
+      if (window.scrollY !== scrollY) window.scrollTo(0, scrollY);
+    } else {
+      announce(state.result);
+    }
     scheduleSave();
     if (scroll) scrollToResults(forceScroll);
   } catch (error) {
@@ -244,6 +287,7 @@ function afterTextChange(): void {
   clearShareHash();
   updateStale();
   scheduleSave();
+  scheduleLiveCompare();
 }
 
 function swapSides(): void {

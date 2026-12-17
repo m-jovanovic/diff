@@ -382,6 +382,8 @@ kbd {
   .pane-input {
     height: clamp(11rem, 26vh, 18rem);
     min-height: 8rem;
+    /* iOS Safari zooms into any field under 16px when it gets focus. */
+    font-size: 16px;
   }
 
   .toolbar {

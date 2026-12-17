@@ -5,8 +5,8 @@ interface Props {
 }
 
 const {
-  title = 'Diff: compare text online',
-  description = 'Compare two texts and see every change. Free, instant, and private: your text never leaves your browser.'
+  title = 'Diff Checker: Compare Text Online, Free and Private',
+  description = 'Paste two texts and see every difference, highlighted line by line and word by word. Free, no signup, and your text never leaves your browser.'
 } = Astro.props;
 
 const siteName = 'Diff';
@@ -35,6 +35,14 @@ const jsonLd = {
   operatingSystem: 'Any',
   browserRequirements: 'Requires a modern web browser with JavaScript enabled.',
   isAccessibleForFree: true,
+  featureList: [
+    'Line-by-line and word-by-word highlighting',
+    'Split and unified views',
+    'Ignore whitespace and ignore case options',
+    'Shareable links that keep the text in the URL fragment',
+    'Runs entirely in the browser, with no upload and no signup',
+    'Keyboard shortcuts for comparing and jumping between changes'
+  ],
   offers: {
     '@type': 'Offer',
     price: '0',

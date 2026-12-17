@@ -476,6 +476,74 @@ function downloadPatch(): void {
   showToast('Downloaded changes.diff');
 }
 
+/** The work a share link replaces, kept so the visitor can get it back. */
+interface Draft {
+  left: string;
+  right: string;
+  leftFile: string | null;
+  rightFile: string | null;
+  options: DiffOptions;
+  view: View | null;
+  compared: boolean;
+}
+
+function currentDraft(): Draft {
+  return {
+    left: inputs.left.value,
+    right: inputs.right.value,
+    leftFile: fileLabels.left.hidden ? null : fileLabels.left.textContent,
+    rightFile: fileLabels.right.hidden ? null : fileLabels.right.textContent,
+    options: { ...state.options },
+    view: state.view,
+    compared: state.result !== null
+  };
+}
+
+function savedDraft(): Draft | null {
+  const saved = loadState();
+  if (!saved) return null;
+  return {
+    left: saved.left ?? '',
+    right: saved.right ?? '',
+    leftFile: null,
+    rightFile: null,
+    options: { ...defaultOptions, ...saved.options },
+    view: saved.view ?? null,
+    compared: saved.compared === true
+  };
+}
+
+function restoreDraft(draft: Draft): void {
+  applyOptions(draft.options);
+  if (draft.view) setView(draft.view);
+  setSide('left', draft.left, draft.leftFile);
+  setSide('right', draft.right, draft.rightFile);
+  afterTextChange();
+  if (draft.compared) void compare();
+  else resetResults();
+}
+
+/**
+ * Open a shared comparison. When it replaces different text the visitor was
+ * working on, offer that text back.
+ */
+async function openShared(
+  shared: SharedState,
+  previous: Draft | null
+): Promise<void> {
+  await loadShared(shared);
+  saveNow();
+  if (
+    previous &&
+    (previous.left || previous.right) &&
+    (previous.left !== shared.left || previous.right !== shared.right)
+  ) {
+    showToast('Opened a shared comparison', {
+      action: { label: 'Restore my draft', run: () => restoreDraft(previous) }
+    });
+  }
+}
+
 async function loadShared(shared: SharedState): Promise<void> {
   setSide('left', shared.left);
   setSide('right', shared.right);
@@ -552,8 +620,9 @@ function wireEvents(): void {
   });
 
   window.addEventListener('hashchange', async () => {
+    const previous = currentDraft();
     const shared = await readSharedState();
-    if (shared) await loadShared(shared);
+    if (shared) await openShared(shared, previous);
   });
 
   window.addEventListener('pagehide', saveNow);
@@ -599,8 +668,7 @@ async function init(): Promise<void> {
   const hasHash = window.location.hash.length > 1;
   const shared = hasHash ? await readSharedState() : null;
   if (shared) {
-    await loadShared(shared);
-    saveNow();
+    await openShared(shared, savedDraft());
     return;
   }
   if (hasHash) {

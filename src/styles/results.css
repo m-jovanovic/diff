@@ -298,7 +298,35 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Copy patch and download, joined into one control */
+
+.btn-join {
+  display: inline-flex;
+}
+
+.btn-join > .btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.btn-join > .btn + .btn {
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.btn-join > .btn:hover,
+.btn-join > .btn:focus-visible {
+  position: relative;
+}
+
+.btn-square {
+  width: 34px;
+  padding: 0;
+}
+
 /* A layout switch means nothing when there is nothing to lay out. */
+.results.is-identical .btn-join,
 .results.is-identical .change-nav,
 .results.is-identical .segmented,
 .results.is-identical .ratio {

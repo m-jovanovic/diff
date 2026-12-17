@@ -1,5 +1,6 @@
 import { computeDiff, defaultOptions } from '../lib/diff';
 import type { DiffOptions, DiffResult } from '../lib/diff/types';
+import { createUnifiedPatch } from '../lib/patch';
 import type { SharedState } from '../lib/share';
 import { byId, formatCount, plural, prefersReducedMotion } from './dom';
 import { exampleLeft, exampleName, exampleRight } from './example';
@@ -383,6 +384,42 @@ async function copyLink(): Promise<void> {
   }
 }
 
+/** The current result as a unified patch, or null when there is nothing to write. */
+function currentPatch(): string | null {
+  const { result } = state;
+  if (!result || result.identical) return null;
+  return createUnifiedPatch(state.compared.left, state.compared.right, result);
+}
+
+async function copyPatch(): Promise<void> {
+  const patch = currentPatch();
+  if (!patch) return;
+  if (await copyText(patch)) {
+    showToast('Patch copied');
+  } else {
+    showToast('Copy failed. Try downloading the patch instead.', {
+      tone: 'warning'
+    });
+  }
+}
+
+function downloadPatch(): void {
+  const patch = currentPatch();
+  if (!patch) return;
+  const url = URL.createObjectURL(
+    new Blob([patch], { type: 'text/x-diff;charset=utf-8' })
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'changes.diff';
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Downloaded changes.diff');
+}
+
 async function loadShared(shared: SharedState): Promise<void> {
   setSide('left', shared.left);
   setSide('right', shared.right);
@@ -418,6 +455,8 @@ function wireEvents(): void {
   byId('placeholder-example-btn').addEventListener('click', loadExample);
   byId('stale-update-btn').addEventListener('click', () => void compare());
   byId('copy-link-btn').addEventListener('click', () => void copyLink());
+  byId('copy-patch-btn').addEventListener('click', () => void copyPatch());
+  byId('download-patch-btn').addEventListener('click', downloadPatch);
 
   for (const [key, input] of Object.entries(optionInputs)) {
     input.addEventListener('change', () => {

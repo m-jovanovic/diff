@@ -68,7 +68,7 @@ import Icon from './Icon.astro';
           aria-pressed="true"
         >
           <Icon name="split" />
-          <span>Split</span>
+          <span class="btn-label">Split</span>
         </button>
         <button
           type="button"
@@ -77,12 +77,37 @@ import Icon from './Icon.astro';
           aria-pressed="false"
         >
           <Icon name="unified" />
-          <span>Unified</span>
+          <span class="btn-label">Unified</span>
         </button>
       </div>
-      <button type="button" class="btn" id="copy-link-btn">
+      <div class="btn-join" role="group" aria-label="Patch">
+        <button
+          type="button"
+          class="btn"
+          id="copy-patch-btn"
+          title="Copy the changes as a unified patch"
+        >
+          <Icon name="copy" />
+          <span class="btn-label">Copy patch</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-square"
+          id="download-patch-btn"
+          aria-label="Download patch"
+          title="Download as changes.diff"
+        >
+          <Icon name="download" />
+        </button>
+      </div>
+      <button
+        type="button"
+        class="btn"
+        id="copy-link-btn"
+        title="Copy a link to this comparison"
+      >
         <Icon name="link" />
-        <span>Copy link</span>
+        <span class="btn-label">Copy link</span>
       </button>
     </div>
   </div>

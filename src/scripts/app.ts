@@ -330,7 +330,8 @@ async function loadShared(shared: SharedState): Promise<void> {
   if (shared.view === 'split' || shared.view === 'unified') {
     setView(shared.view);
   }
-  await compare({ scroll: true });
+  // Scroll only when the result starts below the fold (phones, short windows).
+  await compare({ scroll: true, forceScroll: false });
 }
 
 /* Wiring */

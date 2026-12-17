@@ -91,6 +91,19 @@ describe('performance', () => {
     expect(result.stats.unchanged + result.stats.removed).toBe(LINES);
   });
 
+  it('aligns many uneven change blocks', () => {
+    const edited = base.flatMap((line, i) =>
+      i % 200 < 90
+        ? [line.replace('text', 'TEXT')]
+        : i % 200 < 100
+          ? []
+          : [line]
+    );
+    const { ms, result } = timed(baseText, edited.join('\n'));
+    expect(ms).toBeLessThan(LIMIT_MS);
+    expect(result.stats.removed).toBe(LINES / 2);
+  });
+
   it('diffs a 1 MB single line', () => {
     const line = 'word '.repeat(200_000);
     const { ms, result } = timed(line, line + 'x');

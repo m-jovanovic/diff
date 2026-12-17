@@ -184,6 +184,38 @@ describe('computeDiff basics', () => {
     ]);
   });
 
+  it('aligns an edited line past a newly inserted line', () => {
+    const left = 'start\nconst total = price * count;\nend';
+    const right =
+      'start\n// compute the total\nconst total = price * quantity;\nend';
+    const result = diff(left, right);
+    const rows = result.rows.map((row) => [
+      marked(row.left),
+      marked(row.right)
+    ]);
+    expect(rows).toEqual([
+      ['start', 'start'],
+      ['(none)', '// compute the total'],
+      ['const total = price * [count];', 'const total = price * [quantity];'],
+      ['end', 'end']
+    ]);
+  });
+
+  it('aligns an edited line before a removed line', () => {
+    const left = 'let a = 1;\nlet b = 2;\nremoved entirely here';
+    const right = 'let a = 10;\nlet b = 20;';
+    const result = diff(left, right);
+    const rows = result.rows.map((row) => [
+      marked(row.left),
+      marked(row.right)
+    ]);
+    expect(rows).toEqual([
+      ['let a = [1];', 'let a = [10];'],
+      ['let b = [2];', 'let b = [20];'],
+      ['removed entirely here', '(none)']
+    ]);
+  });
+
   it('fills the right side with null when more lines are removed than added', () => {
     const result = diff('x\n1\n2\n3', 'x\nA');
     expect(

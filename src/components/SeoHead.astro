@@ -2,11 +2,14 @@
 interface Props {
   title?: string;
   description?: string;
+  /** Keep the page out of search results, with no canonical URL. */
+  noindex?: boolean;
 }
 
 const {
   title = 'Diff Checker: Compare Text Online, Free and Private',
-  description = 'Paste two texts and see every difference, highlighted line by line and word by word. Free, no signup, and your text never leaves your browser.'
+  description = 'Paste two texts and see every difference, highlighted line by line and word by word. Free, no signup, and your text never leaves your browser.',
+  noindex = false
 } = Astro.props;
 
 const siteName = 'Diff';
@@ -60,8 +63,8 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="author" content="Milan Jovanović" />
-<meta name="robots" content="index, follow" />
-<link rel="canonical" href={canonical} />
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+{!noindex && <link rel="canonical" href={canonical} />}
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -70,7 +73,7 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={siteName} />
 <meta property="og:locale" content="en_US" />
-<meta property="og:url" content={canonical} />
+{!noindex && <meta property="og:url" content={canonical} />}
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={image} />

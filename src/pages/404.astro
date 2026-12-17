@@ -4,7 +4,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 ---
 
-<Base title="Page not found | Diff">
+<Base title="Page not found | Diff" noindex>
   <div class="shell">
     <Header />
     <main id="main" class="not-found">
@@ -13,7 +13,9 @@ import Header from '../components/Header.astro';
       <p class="not-found-text">
         The only page here is the one that compares text.
       </p>
-      <a class="btn btn-primary" href="/">Compare text</a>
+      <a class="btn btn-primary not-found-btn" href="/">
+        Compare text
+      </a>
     </main>
     <Footer />
   </div>
@@ -41,6 +43,10 @@ import Header from '../components/Header.astro';
     margin: 0;
     font-size: 1.5rem;
     font-weight: 600;
+  }
+
+  .not-found-btn {
+    padding: 0 18px;
   }
 
   .not-found-text {

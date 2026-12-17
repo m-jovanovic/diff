@@ -34,7 +34,7 @@ Everything runs locally in your browser. Your text is never uploaded anywhere.
 - **Shareable links.** The text is encoded into the URL fragment (the part after `#`), which browsers never send to a server.
 - **Keyboard shortcut.** Press `Ctrl+Enter` (or `Cmd+Enter` on macOS) to compare.
 - **Local persistence.** Your last comparison is saved in your browser and restored on the next visit.
-- **Dark mode.** Follows your system setting.
+- **Light and dark themes.** Follows your system setting, or pick one from the switch in the header.
 - **Private by design.** A static site with a strict Content Security Policy and no analytics or third-party requests.
 
 ## Tech stack

@@ -326,6 +326,10 @@
   word-break: break-word;
 }
 
+.d-indent {
+  white-space: pre;
+}
+
 .diff-split .d-row > .d-num:nth-child(4) {
   border-left: 1px solid var(--border);
 }

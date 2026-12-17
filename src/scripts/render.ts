@@ -37,18 +37,43 @@ function signCell(kind: LineKind): HTMLElement {
   return el('div', `d-sign ${KIND_CLASS[kind]}`, SIGN[kind]);
 }
 
+const INDENT = /^[ \t]+/;
+
+function segmentNode(text: string, changed: boolean): Node {
+  return changed ? el('span', 'hl', text) : document.createTextNode(text);
+}
+
+/**
+ * Build the text cell. Leading indentation sits in a no-wrap span so a long
+ * indented line wraps inside its text instead of leaving the indent alone on
+ * the first visual line.
+ */
 function codeCell(segments: Segment[], kindClass: string): HTMLElement {
   const cell = el('div', `d-code ${kindClass}`);
-  if (segments.length === 1 && !segments[0]!.changed) {
-    cell.textContent = segments[0]!.text;
+  const first = segments[0];
+  if (!first) return cell;
+
+  const lineText =
+    segments.length === 1 ? first.text : segments.map((s) => s.text).join('');
+  let indentLeft = INDENT.exec(lineText)?.[0].length ?? 0;
+  if (segments.length === 1 && !first.changed && indentLeft === 0) {
+    cell.textContent = first.text;
     return cell;
   }
+
+  const indent = indentLeft > 0 ? el('span', 'd-indent') : null;
+  if (indent) cell.append(indent);
+
   for (const segment of segments) {
-    if (segment.changed) {
-      cell.append(el('span', 'hl', segment.text));
-    } else {
-      cell.append(document.createTextNode(segment.text));
+    let { text } = segment;
+    if (indent && indentLeft > 0) {
+      const head = text.slice(0, indentLeft);
+      const lead = INDENT.exec(head)?.[0] ?? '';
+      if (lead) indent.append(segmentNode(lead, segment.changed));
+      indentLeft = lead.length === head.length ? indentLeft - lead.length : 0;
+      text = text.slice(lead.length);
     }
+    if (text) cell.append(segmentNode(text, segment.changed));
   }
   return cell;
 }

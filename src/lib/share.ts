@@ -23,10 +23,24 @@ const MAX_ENCODED_LENGTH = 4 * 1024 * 1024;
 
 const BASE64URL = /^[A-Za-z0-9_-]*$/;
 
-/** Encode state into a URL-safe string for the location hash. */
+/** The state is larger than any link `decodeState` would open. */
+export class ShareTooLargeError extends Error {
+  constructor(readonly bytes: number) {
+    super(`Shared state is ${bytes} bytes, over the ${MAX_SHARE_BYTES} limit.`);
+    this.name = 'ShareTooLargeError';
+  }
+}
+
+/**
+ * Encode state into a URL-safe string for the location hash. Throws
+ * `ShareTooLargeError` instead of producing a link that could never be opened.
+ */
 export async function encodeState(state: SharedState): Promise<string> {
-  const json = JSON.stringify(sanitize(state));
-  const compressed = await compress(new TextEncoder().encode(json));
+  const json = new TextEncoder().encode(JSON.stringify(sanitize(state)));
+  if (json.byteLength > MAX_SHARE_BYTES) {
+    throw new ShareTooLargeError(json.byteLength);
+  }
+  const compressed = await compress(json);
   return VERSION_PREFIX + toBase64Url(compressed);
 }
 

@@ -3,6 +3,7 @@ import {
   decodeState,
   encodeState,
   MAX_SHARE_BYTES,
+  ShareTooLargeError,
   type SharedState
 } from './share';
 
@@ -76,6 +77,26 @@ describe('share round trip', () => {
       await encodeState({ left: text, right: '' })
     );
     expect(decoded?.left).toBe(text);
+  });
+
+  it('refuses to encode state that no link could open', async () => {
+    // Short text, long JSON: every control character becomes a 6-byte escape.
+    const state = { left: '\u0001'.repeat(400_000), right: '' };
+    await expect(encodeState(state)).rejects.toBeInstanceOf(ShareTooLargeError);
+    // Multi-byte text counts in UTF-8 bytes, not characters.
+    await expect(
+      encodeState({ left: 'ж'.repeat(1_100_000), right: '' })
+    ).rejects.toBeInstanceOf(ShareTooLargeError);
+  });
+
+  it('encodes state right at the size limit into a link that opens', async () => {
+    const overhead = JSON.stringify({ left: '', right: '' }).length;
+    const state = { left: 'a'.repeat(MAX_SHARE_BYTES - overhead), right: '' };
+    const decoded = await decodeState(await encodeState(state));
+    expect(decoded?.left.length).toBe(state.left.length);
+    await expect(encodeState({ ...state, right: 'b' })).rejects.toBeInstanceOf(
+      ShareTooLargeError
+    );
   });
 
   it('drops unknown fields when encoding', async () => {

@@ -1,7 +1,7 @@
 import { computeDiff, defaultOptions, normalizeNewlines } from '../lib/diff';
 import type { DiffOptions, DiffResult } from '../lib/diff/types';
 import { createUnifiedPatch } from '../lib/patch';
-import type { SharedState } from '../lib/share';
+import { ShareTooLargeError, type SharedState } from '../lib/share';
 import { byId, formatCount, plural, prefersReducedMotion } from './dom';
 import { exampleLeft, exampleName, exampleRight } from './example';
 import { preventStrayDrops, setupFileLoading, type Side } from './files';
@@ -380,6 +380,27 @@ function loadExample(): void {
   void compare({ scroll: true });
 }
 
+/** Links past the decode limit would never open, so point to the patch. */
+function showTooLargeToShare(): void {
+  // Offer the patch only when it matches the text in the editors.
+  const hasPatch =
+    state.result !== null &&
+    !state.result.identical &&
+    state.compared.left === inputs.left.value &&
+    state.compared.right === inputs.right.value;
+  showToast(
+    hasPatch
+      ? 'These texts are too large to share as a link. Copy the patch instead.'
+      : 'These texts are too large to share as a link. Compare them and use Copy patch instead.',
+    hasPatch
+      ? {
+          tone: 'warning',
+          action: { label: 'Copy patch', run: () => void copyPatch() }
+        }
+      : { tone: 'warning', duration: 6000 }
+  );
+}
+
 async function copyLink(): Promise<void> {
   const shared: SharedState = {
     left: inputs.left.value,
@@ -391,6 +412,10 @@ async function copyLink(): Promise<void> {
   try {
     url = await writeShareUrl(shared);
   } catch (error) {
+    if (error instanceof ShareTooLargeError) {
+      showTooLargeToShare();
+      return;
+    }
     console.error(error);
     showToast('Could not create a link for this text.', { tone: 'warning' });
     return;

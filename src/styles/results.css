@@ -199,6 +199,7 @@
 .results-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -351,6 +352,26 @@
   outline: none;
 }
 
+/*
+ * Narrow screens keep every action but drop the visible labels. The labels
+ * stay in the accessibility tree, and each button keeps its tooltip.
+ */
+@media (max-width: 767px) {
+  .results-actions .btn .btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .results-actions .btn {
+    width: 34px;
+    padding: 0;
+  }
+}
+
 @media (max-width: 640px) {
   .results-head {
     padding: 9px 9px 9px 12px;
@@ -359,6 +380,24 @@
   .results-actions {
     width: 100%;
     justify-content: space-between;
+    gap: 6px;
+  }
+
+  .segmented-btn {
+    padding: 0 9px;
+  }
+
+  .segmented-btn .btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .change-count {
+    min-width: 4.4em;
   }
 }
 

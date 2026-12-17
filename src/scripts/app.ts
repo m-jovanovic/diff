@@ -1,0 +1,435 @@
+import { computeDiff, defaultOptions } from '../lib/diff';
+import type { DiffOptions, DiffResult } from '../lib/diff/types';
+import type { SharedState } from '../lib/share';
+import { byId, formatCount, plural, prefersReducedMotion } from './dom';
+import { exampleLeft, exampleName, exampleRight } from './example';
+import { preventStrayDrops, setupFileLoading, type Side } from './files';
+import { renderDiff, renderIdentical, renderStats, type View } from './render';
+import {
+  LONG_LINK_CHARS,
+  clearShareHash,
+  copyText,
+  readSharedState,
+  writeShareUrl
+} from './share-ui';
+import { loadState, saveState } from './storage';
+import { showToast } from './toast';
+
+/* Elements */
+
+const inputs: Record<Side, HTMLTextAreaElement> = {
+  left: byId('left-input'),
+  right: byId('right-input')
+};
+const metas: Record<Side, HTMLElement> = {
+  left: byId('left-meta'),
+  right: byId('right-meta')
+};
+const fileLabels: Record<Side, HTMLElement> = {
+  left: byId('left-file-name'),
+  right: byId('right-file-name')
+};
+
+const compareButton = byId<HTMLButtonElement>('compare-btn');
+const optionInputs: Record<keyof DiffOptions, HTMLInputElement> = {
+  ignoreWhitespace: byId('opt-whitespace'),
+  ignoreCase: byId('opt-case')
+};
+const placeholder = byId('results-placeholder');
+const results = byId('results');
+const statsTarget = byId('results-stats');
+const output = byId('diff-output');
+const viewButtons: Record<View, HTMLButtonElement> = {
+  split: byId('view-split'),
+  unified: byId('view-unified')
+};
+const staleNote = byId('stale-note');
+const srStatus = byId('sr-status');
+
+/* State */
+
+const state = {
+  options: { ...defaultOptions } as DiffOptions,
+  view: 'split' as View,
+  result: null as DiffResult | null,
+  /** The exact texts behind the current result, to detect stale output. */
+  compared: { left: '', right: '' }
+};
+
+/* Helpers */
+
+function describeSize(value: string): string {
+  if (!value) return 'Empty';
+  let lines = 1;
+  for (let i = 0; i < value.length; i++) {
+    if (value.charCodeAt(i) === 10) lines++;
+  }
+  if (value.endsWith('\n')) lines--;
+  return `${plural(lines, 'line', 'lines')} · ${plural(value.length, 'char', 'chars')}`;
+}
+
+function updateMeta(side: Side): void {
+  metas[side].textContent = describeSize(inputs[side].value);
+}
+
+function setFileLabel(side: Side, name: string | null): void {
+  fileLabels[side].textContent = name ?? '';
+  fileLabels[side].title = name ?? '';
+  fileLabels[side].hidden = !name;
+}
+
+function setSide(side: Side, value: string, fileName: string | null = null) {
+  inputs[side].value = value;
+  setFileLabel(side, fileName);
+  updateMeta(side);
+}
+
+function nextPaint(): Promise<void> {
+  return new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  );
+}
+
+function scrollToResults(force: boolean): void {
+  const top = results.getBoundingClientRect().top;
+  if (!force && top < window.innerHeight * 0.7) return;
+  results.scrollIntoView({
+    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    block: 'start'
+  });
+}
+
+/* Persistence */
+
+let saveTimer: number | undefined;
+
+function saveNow(): void {
+  window.clearTimeout(saveTimer);
+  saveState({
+    left: inputs.left.value,
+    right: inputs.right.value,
+    options: { ...state.options },
+    view: state.view,
+    compared: state.result !== null
+  });
+}
+
+function scheduleSave(): void {
+  window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(saveNow, 400);
+}
+
+/* Results */
+
+function identicalDetail(): string {
+  if (state.compared.left === state.compared.right) {
+    return 'Both sides contain exactly the same text.';
+  }
+  const ignored = [
+    state.options.ignoreWhitespace ? 'whitespace' : '',
+    state.options.ignoreCase ? 'letter case' : ''
+  ].filter(Boolean);
+  return ignored.length
+    ? `The texts match when you ignore ${ignored.join(' and ')}.`
+    : 'The two texts are identical.';
+}
+
+function renderResult(): void {
+  const { result } = state;
+  if (!result) return;
+  renderStats(statsTarget, result.stats);
+  if (result.identical) {
+    renderIdentical(output, identicalDetail());
+  } else {
+    renderDiff(output, result, state.view);
+  }
+}
+
+function announce(result: DiffResult): void {
+  srStatus.textContent = result.identical
+    ? 'No differences found.'
+    : `${plural(result.stats.added, 'line', 'lines')} added, ${plural(result.stats.removed, 'line', 'lines')} removed.`;
+}
+
+function updateStale(): void {
+  if (!state.result) return;
+  const stale =
+    inputs.left.value !== state.compared.left ||
+    inputs.right.value !== state.compared.right;
+  staleNote.hidden = !stale;
+}
+
+function resetResults(): void {
+  state.result = null;
+  results.hidden = true;
+  placeholder.hidden = false;
+  output.replaceChildren();
+  statsTarget.replaceChildren();
+}
+
+let comparing = false;
+
+interface CompareOptions {
+  /** Bring the result into view afterwards. */
+  scroll?: boolean;
+  /** Scroll even when the result is already mostly visible. */
+  forceScroll?: boolean;
+}
+
+async function compare({
+  scroll = false,
+  forceScroll = scroll
+}: CompareOptions = {}): Promise<void> {
+  if (comparing) return;
+  const left = inputs.left.value;
+  const right = inputs.right.value;
+  if (!left && !right) {
+    showToast('Add some text to compare first.', { tone: 'warning' });
+    inputs.left.focus();
+    return;
+  }
+
+  comparing = true;
+  const heavy = left.length + right.length > 150_000;
+  if (heavy) {
+    compareButton.classList.add('is-busy');
+    compareButton.setAttribute('aria-busy', 'true');
+    await nextPaint();
+  }
+
+  try {
+    state.result = computeDiff(left, right, state.options);
+    state.compared = { left, right };
+    placeholder.hidden = true;
+    results.hidden = false;
+    staleNote.hidden = true;
+    renderResult();
+    announce(state.result);
+    scheduleSave();
+    if (scroll) scrollToResults(forceScroll);
+  } catch (error) {
+    console.error(error);
+    showToast('Something went wrong while comparing these texts.', {
+      tone: 'warning'
+    });
+  } finally {
+    comparing = false;
+    compareButton.classList.remove('is-busy');
+    compareButton.removeAttribute('aria-busy');
+  }
+}
+
+/* Options and view */
+
+function applyOptions(options: Partial<DiffOptions> | undefined): void {
+  state.options = {
+    ignoreWhitespace: options?.ignoreWhitespace === true,
+    ignoreCase: options?.ignoreCase === true
+  };
+  optionInputs.ignoreWhitespace.checked = state.options.ignoreWhitespace;
+  optionInputs.ignoreCase.checked = state.options.ignoreCase;
+}
+
+function setView(view: View): void {
+  state.view = view;
+  for (const [name, button] of Object.entries(viewButtons)) {
+    button.setAttribute('aria-pressed', String(name === view));
+  }
+}
+
+/* Actions */
+
+function afterTextChange(): void {
+  clearShareHash();
+  updateStale();
+  scheduleSave();
+}
+
+function swapSides(): void {
+  const left = inputs.left.value;
+  const leftFile = fileLabels.left.hidden ? null : fileLabels.left.textContent;
+  const rightFile = fileLabels.right.hidden
+    ? null
+    : fileLabels.right.textContent;
+  setSide('left', inputs.right.value, rightFile);
+  setSide('right', left, leftFile);
+  afterTextChange();
+  if (state.result) void compare();
+}
+
+function clearSides(): void {
+  const before = {
+    left: inputs.left.value,
+    right: inputs.right.value,
+    leftFile: fileLabels.left.hidden ? null : fileLabels.left.textContent,
+    rightFile: fileLabels.right.hidden ? null : fileLabels.right.textContent,
+    hadResult: state.result !== null
+  };
+  if (!before.left && !before.right && !before.hadResult) return;
+
+  setSide('left', '');
+  setSide('right', '');
+  resetResults();
+  afterTextChange();
+  inputs.left.focus();
+
+  showToast('Cleared both sides', {
+    action: {
+      label: 'Undo',
+      run: () => {
+        setSide('left', before.left, before.leftFile);
+        setSide('right', before.right, before.rightFile);
+        afterTextChange();
+        if (before.hadResult) void compare();
+      }
+    }
+  });
+}
+
+function loadExample(): void {
+  setSide('left', exampleLeft, exampleName);
+  setSide('right', exampleRight, exampleName);
+  afterTextChange();
+  void compare({ scroll: true, forceScroll: false });
+}
+
+async function copyLink(): Promise<void> {
+  const shared: SharedState = {
+    left: inputs.left.value,
+    right: inputs.right.value,
+    options: { ...state.options },
+    view: state.view
+  };
+  let url: string;
+  try {
+    url = await writeShareUrl(shared);
+  } catch (error) {
+    console.error(error);
+    showToast('Could not create a link for this text.', { tone: 'warning' });
+    return;
+  }
+  const copied = await copyText(url);
+  if (!copied) {
+    showToast('Copy failed. The link is in the address bar.', {
+      tone: 'warning'
+    });
+  } else if (url.length > LONG_LINK_CHARS) {
+    showToast(
+      `Link copied. At ${formatCount(url.length)} characters, some apps may truncate it.`,
+      { tone: 'warning', duration: 6000 }
+    );
+  } else {
+    showToast('Link copied');
+  }
+}
+
+async function loadShared(shared: SharedState): Promise<void> {
+  setSide('left', shared.left);
+  setSide('right', shared.right);
+  applyOptions(shared.options);
+  if (shared.view === 'split' || shared.view === 'unified') {
+    setView(shared.view);
+  }
+  await compare({ scroll: true });
+}
+
+/* Wiring */
+
+function wireEvents(): void {
+  for (const side of ['left', 'right'] as const) {
+    inputs[side].addEventListener('input', () => {
+      updateMeta(side);
+      afterTextChange();
+    });
+    setupFileLoading(side, (target, text, name) => {
+      setSide(target, text, name);
+      afterTextChange();
+      showToast(`Loaded ${name}`);
+      if (state.result) void compare();
+    });
+  }
+  preventStrayDrops();
+
+  compareButton.addEventListener('click', () => void compare({ scroll: true }));
+  byId('swap-btn').addEventListener('click', swapSides);
+  byId('clear-btn').addEventListener('click', clearSides);
+  byId('example-btn').addEventListener('click', loadExample);
+  byId('placeholder-example-btn').addEventListener('click', loadExample);
+  byId('stale-update-btn').addEventListener('click', () => void compare());
+  byId('copy-link-btn').addEventListener('click', () => void copyLink());
+
+  for (const [key, input] of Object.entries(optionInputs)) {
+    input.addEventListener('change', () => {
+      state.options = { ...state.options, [key]: input.checked };
+      scheduleSave();
+      if (state.result) void compare();
+    });
+  }
+
+  for (const [view, button] of Object.entries(viewButtons)) {
+    button.addEventListener('click', () => {
+      if (state.view === view) return;
+      setView(view as View);
+      scheduleSave();
+      if (state.result && !state.result.identical) {
+        renderDiff(output, state.result, state.view);
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      void compare({ scroll: true });
+    }
+  });
+
+  window.addEventListener('hashchange', async () => {
+    const shared = await readSharedState();
+    if (shared) await loadShared(shared);
+  });
+
+  window.addEventListener('pagehide', saveNow);
+}
+
+function showPlatformHints(): void {
+  const platform =
+    (navigator as Navigator & { userAgentData?: { platform?: string } })
+      .userAgentData?.platform ?? navigator.platform;
+  if (/mac|iphone|ipad/i.test(platform)) {
+    byId('compare-kbd-mod').textContent = '⌘';
+  }
+}
+
+async function init(): Promise<void> {
+  showPlatformHints();
+  wireEvents();
+  updateMeta('left');
+  updateMeta('right');
+  setView(
+    window.matchMedia('(max-width: 767px)').matches ? 'unified' : 'split'
+  );
+
+  const hasHash = window.location.hash.length > 1;
+  const shared = hasHash ? await readSharedState() : null;
+  if (shared) {
+    await loadShared(shared);
+    saveNow();
+    return;
+  }
+  if (hasHash) {
+    clearShareHash();
+    showToast('That share link is invalid or incomplete.', { tone: 'warning' });
+  }
+
+  const saved = loadState();
+  if (!saved) return;
+
+  if (saved.view) setView(saved.view);
+  applyOptions(saved.options);
+  setSide('left', saved.left ?? '');
+  setSide('right', saved.right ?? '');
+  if (saved.compared && (saved.left || saved.right)) await compare();
+}
+
+void init();

@@ -102,9 +102,13 @@
 
 .site-footer p {
   margin: 0;
+}
+
+.footer-meta {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
 }
 
 .site-footer a {

@@ -138,6 +138,7 @@ function renderResult(): void {
   const { result } = state;
   if (!result) return;
   renderStats(statsTarget, result.stats);
+  results.classList.toggle('is-identical', result.identical);
   if (result.identical) {
     renderIdentical(output, identicalDetail());
   } else {

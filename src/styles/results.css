@@ -245,6 +245,12 @@
     0 0 0 1px var(--border);
 }
 
+/* A layout switch means nothing when there is nothing to lay out. */
+.results.is-identical .segmented,
+.results.is-identical .ratio {
+  display: none;
+}
+
 .stale-note {
   display: flex;
   align-items: center;

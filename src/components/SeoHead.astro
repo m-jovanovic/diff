@@ -8,7 +8,88 @@ const {
   title = 'Diff: compare text online',
   description = 'Compare two texts and see every change. Free, instant, and private: your text never leaves your browser.'
 } = Astro.props;
+
+const siteName = 'Diff';
+const siteUrl = 'https://diff.milanjovanovic.tech/';
+const canonical = new URL(Astro.url.pathname, Astro.site ?? siteUrl).href;
+const image = new URL('/og.png', Astro.site ?? siteUrl).href;
+const imageAlt =
+  'Diff: compare two texts and see every change. A side-by-side diff with removed lines in red and added lines in green.';
+const twitterHandle = '@mjovanovictech';
+
+const author = {
+  '@type': 'Person',
+  name: 'Milan Jovanović',
+  url: 'https://milanjovanovic.tech'
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: siteName,
+  alternateName: 'Diff by Milan Jovanović',
+  url: siteUrl,
+  description,
+  image,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires a modern web browser with JavaScript enabled.',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD'
+  },
+  author,
+  creator: author,
+  publisher: author
+};
+
+// Escape "<" so the JSON can never close the script element early.
+const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
 
 <title>{title}</title>
 <meta name="description" content={description} />
+<meta name="author" content="Milan Jovanović" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href={canonical} />
+
+<meta name="color-scheme" content="light dark" />
+<meta
+  name="theme-color"
+  content="#ffffff"
+  media="(prefers-color-scheme: light)"
+/>
+<meta
+  name="theme-color"
+  content="#030712"
+  media="(prefers-color-scheme: dark)"
+/>
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:image:secure_url" content={image} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content={twitterHandle} />
+<meta name="twitter:creator" content={twitterHandle} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+<script type="application/ld+json" set:html={jsonLdText} />

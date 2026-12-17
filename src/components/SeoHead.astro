@@ -1,0 +1,14 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Diff: compare text online',
+  description = 'Compare two texts and see every change. Free, instant, and private: your text never leaves your browser.'
+} = Astro.props;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />

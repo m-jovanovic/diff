@@ -1,5 +1,10 @@
 /* Design tokens, base elements, and page layout. */
 
+/*
+ * Every color token holds both themes through light-dark(). The used value
+ * follows color-scheme: the system setting by default, or the reader's pick
+ * from the theme switch, which sets data-theme on the root element.
+ */
 :root {
   color-scheme: light dark;
 
@@ -10,45 +15,50 @@
     'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
 
-  --bg: #f6f7f9;
-  --bg-glow: rgba(79, 70, 229, 0.09);
-  --surface: #ffffff;
-  --surface-2: #f9fafb;
-  --surface-3: #f1f2f5;
-  --border: #e4e6eb;
-  --border-strong: #d2d6dd;
-  --text: #0f1422;
-  --text-2: #374151;
-  --muted: #5f6675;
+  --bg: light-dark(#f6f7f9, #030712);
+  --bg-glow: light-dark(rgba(79, 70, 229, 0.09), rgba(99, 102, 241, 0.13));
+  --surface: light-dark(#ffffff, #0a0f1c);
+  --surface-2: light-dark(#f9fafb, #0e1424);
+  --surface-3: light-dark(#f1f2f5, #151c2e);
+  --border: light-dark(#e4e6eb, #1c2436);
+  --border-strong: light-dark(#d2d6dd, #2a3449);
+  --text: light-dark(#0f1422, #e8eaf0);
+  --text-2: light-dark(#374151, #cdd1da);
+  --muted: light-dark(#5f6675, #9aa1b0);
   /* At least 4.5:1 on every surface, for line numbers and counts. */
-  --faint: #676e7c;
+  --faint: light-dark(#676e7c, #7c8496);
   /* At least 3:1 against the page, for the off state of switches. */
-  --switch-off: #868d99;
+  --switch-off: light-dark(#868d99, #5a6478);
 
   --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-press: #3730a3;
-  --accent-text: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.08);
-  --accent-soft-2: rgba(79, 70, 229, 0.14);
-  --ring: #6366f1;
+  --accent-hover: light-dark(#4338ca, #5b53f0);
+  --accent-press: light-dark(#3730a3, #4338ca);
+  --accent-text: light-dark(#4338ca, #a5b4fc);
+  --accent-soft: light-dark(rgba(79, 70, 229, 0.08), rgba(129, 140, 248, 0.1));
+  --accent-soft-2: light-dark(
+    rgba(79, 70, 229, 0.14),
+    rgba(129, 140, 248, 0.18)
+  );
+  --ring: light-dark(#6366f1, #818cf8);
   --on-accent: #ffffff;
 
-  --add-line: #ecfaf2;
-  --add-gutter: #d9f4e4;
-  --add-hl: #b4e9cb;
-  --add-sign: #157347;
-  --del-line: #fcf1f2;
-  --del-gutter: #f8e1e4;
-  --del-hl: #f2c4cb;
-  --del-sign: #b4233c;
-  --filler: rgba(15, 20, 34, 0.05);
+  --add-line: light-dark(#ecfaf2, rgba(16, 185, 129, 0.09));
+  --add-gutter: light-dark(#d9f4e4, rgba(16, 185, 129, 0.14));
+  --add-hl: light-dark(#b4e9cb, rgba(16, 185, 129, 0.3));
+  --add-sign: light-dark(#157347, #4ade9a);
+  --del-line: light-dark(#fcf1f2, rgba(244, 63, 94, 0.08));
+  --del-gutter: light-dark(#f8e1e4, rgba(244, 63, 94, 0.13));
+  --del-hl: light-dark(#f2c4cb, rgba(244, 63, 94, 0.3));
+  --del-sign: light-dark(#b4233c, #fb8197);
+  --filler: light-dark(rgba(15, 20, 34, 0.05), rgba(255, 255, 255, 0.035));
 
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 2px light-dark(rgba(16, 24, 40, 0.05), rgba(0, 0, 0, 0.4));
   --shadow-md:
-    0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 32px -12px rgba(16, 24, 40, 0.1);
+    0 1px 2px light-dark(rgba(16, 24, 40, 0.04), rgba(0, 0, 0, 0.35)),
+    0 12px 32px -12px light-dark(rgba(16, 24, 40, 0.1), rgba(0, 0, 0, 0.5));
   --shadow-lg:
-    0 2px 4px rgba(16, 24, 40, 0.06), 0 24px 48px -12px rgba(16, 24, 40, 0.18);
+    0 2px 4px light-dark(rgba(16, 24, 40, 0.06), rgba(0, 0, 0, 0.4)),
+    0 24px 48px -12px light-dark(rgba(16, 24, 40, 0.18), rgba(0, 0, 0, 0.6));
 
   --radius: 12px;
   --radius-sm: 8px;
@@ -56,45 +66,12 @@
   --fast: 140ms;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #030712;
-    --bg-glow: rgba(99, 102, 241, 0.13);
-    --surface: #0a0f1c;
-    --surface-2: #0e1424;
-    --surface-3: #151c2e;
-    --border: #1c2436;
-    --border-strong: #2a3449;
-    --text: #e8eaf0;
-    --text-2: #cdd1da;
-    --muted: #9aa1b0;
-    --faint: #7c8496;
-    --switch-off: #5a6478;
+:root[data-theme='light'] {
+  color-scheme: light;
+}
 
-    --accent: #4f46e5;
-    --accent-hover: #5b53f0;
-    --accent-press: #4338ca;
-    --accent-text: #a5b4fc;
-    --accent-soft: rgba(129, 140, 248, 0.1);
-    --accent-soft-2: rgba(129, 140, 248, 0.18);
-    --ring: #818cf8;
-
-    --add-line: rgba(16, 185, 129, 0.09);
-    --add-gutter: rgba(16, 185, 129, 0.14);
-    --add-hl: rgba(16, 185, 129, 0.3);
-    --add-sign: #4ade9a;
-    --del-line: rgba(244, 63, 94, 0.08);
-    --del-gutter: rgba(244, 63, 94, 0.13);
-    --del-hl: rgba(244, 63, 94, 0.3);
-    --del-sign: #fb8197;
-    --filler: rgba(255, 255, 255, 0.035);
-
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md:
-      0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.5);
-    --shadow-lg:
-      0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 48px -12px rgba(0, 0, 0, 0.6);
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 *,

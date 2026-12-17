@@ -81,7 +81,11 @@
   }
 
   .privacy-note {
-    font-size: 12px;
+    padding: 0;
+    font-size: 12.5px;
+    background: none;
+    border: 0;
+    border-radius: 0;
   }
 }
 

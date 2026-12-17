@@ -109,9 +109,16 @@ function nextPaint(): Promise<void> {
   );
 }
 
-function scrollToResults(force: boolean): void {
+/** Results that start this close to the bottom edge count as below the fold. */
+const FOLD_MARGIN_PX = 96;
+
+/**
+ * Bring the result into view only when it starts below the fold, so the page
+ * never jumps away from the editors while the result is already on screen.
+ */
+function scrollToResults(): void {
   const top = results.getBoundingClientRect().top;
-  if (!force && top < window.innerHeight * 0.7) return;
+  if (top < window.innerHeight - FOLD_MARGIN_PX) return;
   results.scrollIntoView({
     behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     block: 'start'
@@ -220,17 +227,14 @@ function resetResults(): void {
 let comparing = false;
 
 interface CompareOptions {
-  /** Bring the result into view afterwards. */
+  /** Bring the result into view afterwards, when it starts below the fold. */
   scroll?: boolean;
-  /** Scroll even when the result is already mostly visible. */
-  forceScroll?: boolean;
   /** A quiet update while typing: no spinner, no announcement, no scrolling. */
   live?: boolean;
 }
 
 async function compare({
   scroll = false,
-  forceScroll = scroll,
   live = false
 }: CompareOptions = {}): Promise<void> {
   if (comparing) return;
@@ -266,7 +270,7 @@ async function compare({
       announce(state.result);
     }
     scheduleSave();
-    if (scroll) scrollToResults(forceScroll);
+    if (scroll) scrollToResults();
   } catch (error) {
     console.error(error);
     showToast('Something went wrong while comparing these texts.', {
@@ -351,7 +355,7 @@ function loadExample(): void {
   setSide('left', exampleLeft, exampleName);
   setSide('right', exampleRight, exampleName);
   afterTextChange();
-  void compare({ scroll: true, forceScroll: false });
+  void compare({ scroll: true });
 }
 
 async function copyLink(): Promise<void> {
@@ -427,8 +431,7 @@ async function loadShared(shared: SharedState): Promise<void> {
   if (shared.view === 'split' || shared.view === 'unified') {
     setView(shared.view);
   }
-  // Scroll only when the result starts below the fold (phones, short windows).
-  await compare({ scroll: true, forceScroll: false });
+  await compare({ scroll: true });
 }
 
 /* Wiring */

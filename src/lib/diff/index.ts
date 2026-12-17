@@ -1,3 +1,4 @@
+import { alignBlock } from './align';
 import { inlineHighlights, plainSegments } from './inline';
 import { diffSequences } from './sequence';
 import { internLines, lineKeyFn, splitLines } from './text';
@@ -47,8 +48,9 @@ const now: () => number =
  *   unchanged. Unified output shows them with the right (changed) text; split
  *   rows show each side's own text.
  * - Within a change block every removed line comes before every added line.
- *   Removed and added lines pair up by position for the split view, and each
- *   pair gets word-level inline highlights unless the lines are too different
+ *   Removed and added lines pair up for the split view (by position when the
+ *   counts match, by similarity otherwise, see `alignBlock`), and each pair
+ *   gets word-level inline highlights unless the lines are too different
  *   (see `INLINE_SIMILARITY_THRESHOLD`) or too long.
  */
 export function computeDiff(
@@ -124,10 +126,19 @@ export function computeDiff(
       });
     }
 
-    const paired = Math.min(removedCount, addedCount);
-    for (let p = 0; p < paired && now() < deadline; p++) {
+    // Past the time budget, skip both alignment and highlighting.
+    const inTime = now() < deadline;
+    const pairs = inTime
+      ? alignBlock(
+          removed.map((line) => line.segments[0]!.text),
+          added.map((line) => line.segments[0]!.text),
+          opts
+        )
+      : [];
+    for (const [p, q] of pairs) {
+      if (now() >= deadline) break;
       const oldLine = removed[p]!;
-      const newLine = added[p]!;
+      const newLine = added[q]!;
       const highlights = inlineHighlights(
         oldLine.segments[0]!.text,
         newLine.segments[0]!.text,
@@ -141,10 +152,7 @@ export function computeDiff(
 
     for (const line of removed) lines.push(line);
     for (const line of added) lines.push(line);
-    const rowCount = Math.max(removedCount, addedCount);
-    for (let r = 0; r < rowCount; r++) {
-      rows.push({ left: removed[r] ?? null, right: added[r] ?? null });
-    }
+    pushRows(rows, removed, added, inTime ? pairs : positional(removed, added));
     stats.removed += removedCount;
     stats.added += addedCount;
   }
@@ -157,4 +165,40 @@ export function computeDiff(
   };
   if (approximate) result.approximate = true;
   return result;
+}
+
+function positional(
+  removed: readonly DiffLine[],
+  added: readonly DiffLine[]
+): Array<[number, number]> {
+  const count = Math.min(removed.length, added.length);
+  return Array.from({ length: count }, (_, i) => [i, i]);
+}
+
+/**
+ * Lay a change block out as split rows. Paired lines share a row. Unpaired
+ * lines between two pairs sit side by side as well, so the block stays as
+ * compact as it would be with plain positional pairing.
+ */
+function pushRows(
+  rows: SplitRow[],
+  removed: readonly DiffLine[],
+  added: readonly DiffLine[],
+  pairs: ReadonlyArray<[number, number]>
+): void {
+  let i = 0;
+  let j = 0;
+  const fill = (iEnd: number, jEnd: number) => {
+    while (i < iEnd || j < jEnd) {
+      rows.push({
+        left: i < iEnd ? removed[i++]! : null,
+        right: j < jEnd ? added[j++]! : null
+      });
+    }
+  };
+  for (const [p, q] of pairs) {
+    fill(p, q);
+    rows.push({ left: removed[i++]!, right: added[j++]! });
+  }
+  fill(removed.length, added.length);
 }

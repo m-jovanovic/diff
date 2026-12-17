@@ -1,8 +1,20 @@
-import { INLINE_SIMILARITY_THRESHOLD, tokenize } from './inline';
+import {
+  INLINE_SIMILARITY_THRESHOLD,
+  MAX_INLINE_LINE_LENGTH,
+  tokenize
+} from './inline';
 import type { DiffOptions } from './types';
 
 /** Above this many removed x added cells, fall back to pairing by position. */
 const MAX_ALIGN_CELLS = 10_000;
+
+/** Above this many characters in one block, fall back to pairing by position. */
+const MAX_ALIGN_CHARS = 200_000;
+
+const now: () => number =
+  typeof performance !== 'undefined'
+    ? () => performance.now()
+    : () => Date.now();
 
 const ALL_WHITESPACE = /^\s+$/;
 
@@ -15,27 +27,43 @@ const ALL_WHITESPACE = /^\s+$/;
  * line inserted above an edited line does not push the edit out of its pair.
  * Lines that end up unpaired are still shown side by side, only without inline
  * highlights.
+ *
+ * Similarity alignment costs time per character, so blocks with very long
+ * lines or too much text, and any work still running at `deadline` (a
+ * `performance.now()` timestamp), fall back to pairing by position.
  */
 export function alignBlock(
   removed: readonly string[],
   added: readonly string[],
-  options: DiffOptions
+  options: DiffOptions,
+  deadline = Infinity
 ): Array<[number, number]> {
   const r = removed.length;
   const a = added.length;
   if (r === 0 || a === 0) return [];
-  if (r === a || r * a > MAX_ALIGN_CELLS) {
-    return Array.from({ length: Math.min(r, a) }, (_, i) => [i, i]);
+  const byPosition = (): Array<[number, number]> =>
+    Array.from({ length: Math.min(r, a) }, (_, i) => [i, i]);
+  if (r === a || r * a > MAX_ALIGN_CELLS || tooLong(removed, added)) {
+    return byPosition();
   }
 
-  const left = removed.map((line) => profile(line, options));
-  const right = added.map((line) => profile(line, options));
+  const left: Profile[] = [];
+  for (const line of removed) {
+    if (now() >= deadline) return byPosition();
+    left.push(profile(line, options));
+  }
+  const right: Profile[] = [];
+  for (const line of added) {
+    if (now() >= deadline) return byPosition();
+    right.push(profile(line, options));
+  }
 
   // Weighted LCS: maximize the summed similarity of a monotonic pairing.
   const width = a + 1;
   const score = new Float64Array((r + 1) * width);
   const sim = new Float64Array(r * a);
   for (let i = 1; i <= r; i++) {
+    if (now() >= deadline) return byPosition();
     for (let j = 1; j <= a; j++) {
       const s = similarity(left[i - 1]!, right[j - 1]!);
       sim[(i - 1) * a + (j - 1)] = s;
@@ -70,6 +98,22 @@ export function alignBlock(
     }
   }
   return pairs.reverse();
+}
+
+/** Whether a block holds a line or a total too long to align quickly. */
+function tooLong(
+  removed: readonly string[],
+  added: readonly string[]
+): boolean {
+  let total = 0;
+  for (const lines of [removed, added]) {
+    for (const line of lines) {
+      if (line.length > MAX_INLINE_LINE_LENGTH) return true;
+      total += line.length;
+      if (total > MAX_ALIGN_CHARS) return true;
+    }
+  }
+  return false;
 }
 
 interface Profile {

@@ -120,4 +120,20 @@ describe('performance', () => {
     const { ms } = timed(lines.join('\n'), edited.join('\n'));
     expect(ms).toBeLessThan(LIMIT_MS);
   });
+
+  it('pairs a block of very long, uneven lines without stalling', () => {
+    const words = (seed: number, count: number) => {
+      const next = rng(seed);
+      return Array.from(
+        { length: count },
+        () => `w${Math.floor(next() * 5000)}`
+      ).join(' ');
+    };
+    const removed = Array.from({ length: 100 }, (_, i) => words(i + 1, 3000));
+    const added = removed.slice(1).map((line) => line + ' tail');
+    const { ms, result } = timed(removed.join('\n'), added.join('\n'));
+    // Similarity alignment took about 650 ms here, pairing by position 2 ms.
+    expect(ms).toBeLessThan(250);
+    expect(result.stats).toEqual({ added: 99, removed: 100, unchanged: 0 });
+  });
 });

@@ -132,7 +132,8 @@ export function computeDiff(
       ? alignBlock(
           removed.map((line) => line.segments[0]!.text),
           added.map((line) => line.segments[0]!.text),
-          opts
+          opts,
+          deadline
         )
       : [];
     for (const [p, q] of pairs) {

@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    ignore:
+      # TypeScript 7 is the native (Go) compiler and ships without the
+      # JavaScript compiler API. @astrojs/check needs that API and only
+      # accepts TypeScript 5 or 6, so npm ci fails on 7. Drop this rule once
+      # a release of @astrojs/check supports TypeScript 7.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]

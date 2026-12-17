@@ -1,13 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
+import EditorPane from '../components/EditorPane.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import Toolbar from '../components/Toolbar.astro';
 ---
 
 <Base>
   <div class="shell">
     <Header />
-    <main id="main"></main>
+    <main id="main">
+      <section class="editors" aria-label="Texts to compare">
+        <EditorPane
+          side="left"
+          label="Original"
+          placeholder="Paste the original text here, or drop a file."
+        />
+        <EditorPane
+          side="right"
+          label="Changed"
+          placeholder="Paste the changed text here, or drop a file."
+        />
+      </section>
+      <Toolbar />
+    </main>
     <Footer />
   </div>
 </Base>

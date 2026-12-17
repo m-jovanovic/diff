@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="toolbar" role="group" aria-label="Actions">
+  <div class="toolbar-group">
+    <button type="button" class="btn btn-ghost" id="swap-btn">
+      <Icon name="swap" />
+      <span>Swap</span>
+    </button>
+    <button type="button" class="btn btn-ghost" id="clear-btn">
+      <Icon name="eraser" />
+      <span>Clear</span>
+    </button>
+    <button type="button" class="btn btn-ghost" id="example-btn">
+      <Icon name="file" />
+      <span>Load example</span>
+    </button>
+  </div>
+  <div class="toolbar-group toolbar-end">
+    <label class="switch">
+      <input type="checkbox" id="opt-whitespace" />
+      <span class="switch-track" aria-hidden="true"></span>
+      <span class="switch-label">Ignore whitespace</span>
+    </label>
+    <label class="switch">
+      <input type="checkbox" id="opt-case" />
+      <span class="switch-track" aria-hidden="true"></span>
+      <span class="switch-label">Ignore case</span>
+    </label>
+    <button
+      type="button"
+      class="btn btn-primary"
+      id="compare-btn"
+      aria-keyshortcuts="Control+Enter Meta+Enter"
+    >
+      <span class="btn-spinner" aria-hidden="true"></span>
+      <span>Compare</span>
+      <span class="kbd-group" aria-hidden="true">
+        <kbd id="compare-kbd-mod">Ctrl</kbd><kbd>&#8629;</kbd>
+      </span>
+    </button>
+  </div>
+</div>

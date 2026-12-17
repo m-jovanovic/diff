@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  side: 'left' | 'right';
+  label: string;
+  placeholder: string;
+}
+
+const { side, label, placeholder } = Astro.props;
+const inputId = `${side}-input`;
+---
+
+<div class={`pane pane-${side}`} data-pane={side}>
+  <div class="pane-head">
+    <label class="pane-label" for={inputId}>
+      <span class="pane-dot" aria-hidden="true"></span>
+      {label}
+    </label>
+    <span class="pane-file" id={`${side}-file-name`} hidden></span>
+    <span class="pane-meta" id={`${side}-meta`} aria-live="off">Empty</span>
+    <button
+      type="button"
+      class="btn btn-ghost btn-icon"
+      data-open-file={side}
+      aria-label={`Open a file as the ${label.toLowerCase()} text`}
+      title="Open file"
+    >
+      <Icon name="upload" />
+    </button>
+    <input
+      type="file"
+      id={`${side}-file`}
+      class="sr-only"
+      tabindex="-1"
+      aria-hidden="true"
+    />
+  </div>
+  <textarea
+    id={inputId}
+    class="pane-input"
+    placeholder={placeholder}
+    spellcheck="false"
+    autocomplete="off"
+    autocapitalize="off"
+    autocorrect="off"
+    data-gramm="false"
+    data-enable-grammarly="false"></textarea>
+  <div class="pane-drop" aria-hidden="true">
+    <Icon name="upload" />
+    <span>Drop a text file to load it</span>
+  </div>
+</div>

@@ -1,0 +1,323 @@
+---
+/**
+ * How it works and FAQ, shown below the tool. The FAQPage JSON-LD is built
+ * from the same data as the visible answers, so the two always match.
+ */
+
+type Part = string | { kbd: string } | { strong: string };
+
+interface Step {
+  parts: Part[];
+}
+
+interface Faq {
+  question: string;
+  answer: Part[];
+}
+
+const steps: Step[] = [
+  {
+    parts: [
+      'Paste or drop the original text on the left and the changed text on the right.'
+    ]
+  },
+  {
+    parts: [
+      'Press ',
+      { strong: 'Compare' },
+      ', or ',
+      { kbd: 'Ctrl' },
+      '+',
+      { kbd: 'Enter' },
+      ' (',
+      { kbd: 'Cmd' },
+      '+',
+      { kbd: 'Enter' },
+      ' on a Mac).'
+    ]
+  },
+  {
+    parts: [
+      'Read every change, highlighted line by line and word by word, in a split or unified view.'
+    ]
+  }
+];
+
+const faqs: Faq[] = [
+  {
+    question: 'Is my text uploaded or stored?',
+    answer: [
+      "No. All diffing happens in your browser, so your text never reaches a server. Your latest texts stay in this browser's local storage so a refresh keeps your work, and ",
+      { strong: 'Clear' },
+      ' empties them.'
+    ]
+  },
+  {
+    question: 'How do I share a diff?',
+    answer: [
+      'Compare the texts, then press ',
+      { strong: 'Copy link' },
+      '. The link carries both texts, compressed, in the URL fragment (the part after #), which browsers never send to servers. Anyone with the link can read the texts, so share it only with people who should see them.'
+    ]
+  },
+  {
+    question: 'Can it ignore whitespace or letter case?',
+    answer: [
+      'Yes. ',
+      { strong: 'Ignore whitespace' },
+      ' treats lines as equal when they differ only in spaces, tabs, or indentation, and ',
+      { strong: 'Ignore case' },
+      ' treats upper and lower case letters as the same. Share links keep both settings.'
+    ]
+  },
+  {
+    question: 'What do the colors mean?',
+    answer: [
+      'Red lines were removed from the original and green lines were added in the changed text. The stronger highlight inside a line marks the exact words that changed. Long runs of unchanged lines fold away, and you can expand them at any time.'
+    ]
+  },
+  {
+    question: 'Is there a size limit?',
+    answer: [
+      "Comparing has no fixed limit, since it runs in your browser's memory. Dropped files can be up to 10 MB each. Share links hold about 2 MB of text, and some chat and email apps cut very long links short."
+    ]
+  },
+  {
+    question: 'Are there keyboard shortcuts?',
+    answer: [
+      'Press ',
+      { kbd: 'Ctrl' },
+      '+',
+      { kbd: 'Enter' },
+      ' (',
+      { kbd: 'Cmd' },
+      '+',
+      { kbd: 'Enter' },
+      ' on a Mac) to compare from anywhere on the page. Once the changes show, press ',
+      { kbd: 'J' },
+      ' to jump to the next change and ',
+      { kbd: 'K' },
+      ' to go back to the previous one.'
+    ]
+  }
+];
+
+const plain = (parts: Part[]): string =>
+  parts
+    .map((part) =>
+      typeof part === 'string' ? part : 'kbd' in part ? part.kbd : part.strong
+    )
+    .join('');
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: plain(faq.answer)
+    }
+  }))
+};
+
+// Escape "<" so the JSON can never close the script element early.
+const faqJsonLdText = JSON.stringify(faqJsonLd).replace(/</g, '\\u003c');
+---
+
+<div class="about">
+  <section class="about-how" aria-labelledby="about-how-title">
+    <h2 class="about-title" id="about-how-title">
+      How it works
+    </h2>
+    <ol class="steps">
+      {steps.map((step) => (
+        <li class="step">
+          <span class="step-text">
+            {step.parts.map((part) =>
+              typeof part === 'string' ? (
+                part
+              ) : 'kbd' in part ? (
+                <kbd>{part.kbd}</kbd>
+              ) : (
+                <strong>{part.strong}</strong>
+              )
+            )}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="about-faq" aria-labelledby="about-faq-title">
+    <h2 class="about-title" id="about-faq-title">
+      Frequently asked questions
+    </h2>
+    <div class="faq-list">
+      {faqs.map((faq) => (
+        <details class="faq">
+          <summary class="faq-summary">
+            <h3 class="faq-question">{faq.question}</h3>
+            <span class="faq-chevron" aria-hidden="true" />
+          </summary>
+          <p class="faq-answer">
+            {faq.answer.map((part) =>
+              typeof part === 'string' ? (
+                part
+              ) : 'kbd' in part ? (
+                <kbd>{part.kbd}</kbd>
+              ) : (
+                <strong>{part.strong}</strong>
+              )
+            )}
+          </p>
+        </details>
+      ))}
+    </div>
+  </section>
+</div>
+
+<script type="application/ld+json" set:html={faqJsonLdText} />
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px clamp(40px, 6vw, 96px);
+    margin-top: 72px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .about-title {
+    margin: 0 0 18px;
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  /* How it works */
+
+  .steps {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    counter-increment: step;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .step::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    font-size: 11.5px;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    border-radius: 999px;
+  }
+
+  .step-text {
+    padding-top: 1px;
+  }
+
+  /* FAQ */
+
+  .faq-list {
+    border-top: 1px solid var(--border);
+  }
+
+  .faq {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .faq-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 2px;
+    list-style: none;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-question {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 560;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+    color: var(--text);
+    transition: color var(--fast) var(--ease);
+  }
+
+  .faq-summary:hover .faq-question {
+    color: var(--accent-text);
+  }
+
+  .faq-chevron {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-right: 4px;
+    border-right: 1.5px solid var(--faint);
+    border-bottom: 1.5px solid var(--faint);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--fast) var(--ease);
+  }
+
+  .faq[open] .faq-chevron {
+    transform: translateY(1px) rotate(-135deg);
+  }
+
+  .faq-answer {
+    max-width: 68ch;
+    margin: 0;
+    padding: 0 2px 16px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .faq-answer strong,
+  .step-text strong {
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .about kbd {
+    height: 19px;
+    min-width: 19px;
+    vertical-align: 1px;
+  }
+
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 56px;
+      padding-top: 32px;
+    }
+  }
+</style>
